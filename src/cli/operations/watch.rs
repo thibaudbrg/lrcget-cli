@@ -169,7 +169,13 @@ fn log_docker_session_stats(session: &WatchSession) {
 fn truncate_path_for_log(path: &PathBuf) -> String {
     let path_str = path.to_string_lossy();
     if path_str.len() > 60 {
-        format!("...{}", &path_str[path_str.len() - 57..])
+        // Ensure we slice at a valid UTF-8 character boundary
+        let mut start = path_str.len().saturating_sub(57);
+        // Move forward until we find a valid char boundary
+        while start < path_str.len() && !path_str.is_char_boundary(start) {
+            start += 1;
+        }
+        format!("...{}", &path_str[start..])
     } else {
         path_str.to_string()
     }
